@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Food Search Engine</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1>Food Search Engine</h1>
+        <p class="subtitle">
+          Search UNI Sydney foods, then find matching SR Legacy foods. Selected fdc_ids will be saved to the Sydney food record and written to the Excel file.
+        </p>
+        <nav class="nav-links">
+          <a href="#" id="navSearch" class="nav-link active">Search & Match</a>
+          <a href="#" id="navUpdates" class="nav-link">View fdc_id Updates</a>
+          <a href="#" id="navReview" class="nav-link">Review Mistakes (USDA)</a>
+          <a href="#" id="navAiMatches" class="nav-link">AI Matches</a>
+          <a href="#" id="navAccuracy" class="nav-link">Accuracy Check</a>
+          <a href="#" id="navProgress" class="nav-link">Category Progress</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="searchView" class="grid">
+      <section class="panel panel-uni">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="icon icon-db"></span>
+            UNI Sydney Glycemic Index Foods
+            <span class="count" id="uniCount"></span>
+          </h2>
+          <div class="search-wrap">
+            <span class="icon icon-search"></span>
+            <input
+              id="uniQuery"
+              class="input"
+              type="search"
+              placeholder="Search foods (e.g., 'white bread')..."
+              autocomplete="off"
+            />
+            <button id="uniSearchBtn" class="btn btn-search">Search</button>
+          </div>
+          <div class="exclude-wrap">
+            <label class="exclude-label">Exclude words:</label>
+            <input id="uniExclude" class="input input-sm" type="text" placeholder="e.g. wholemeal, wheat" />
+          </div>
+          <p class="search-hint">Shows foods containing ALL keywords (exclude words are not shown)</p>
+          <div class="filters">
+            <label class="filter-label">
+              <span>Category</span>
+              <select id="uniCategory" class="select">
+                <option value="">All</option>
+              </select>
+            </label>
+            <label class="filter-label">
+              <span>Country</span>
+              <select id="uniCountry" class="select">
+                <option value="">All</option>
+              </select>
+            </label>
+            <label class="filter-label">
+              <span>Exclude category</span>
+              <select id="uniExcludeCategory" class="select">
+                <option value="">None</option>
+              </select>
+            </label>
+          </div>
+          <div class="meta" id="uniMeta"></div>
+        </div>
+        <div class="panel-body">
+          <div class="actions">
+            <button id="selectAllUniBtn" class="btn btn-secondary">Select all on page</button>
+            <button id="clearUniBtn" class="btn btn-secondary">Clear selection</button>
+          </div>
+          <div class="list-wrap" id="uniList">
+            <div class="empty-hint" id="uniEmpty">Search to see UNI Sydney foods.</div>
+            <table class="table" id="uniTable" style="display: none;">
+              <thead>
+                <tr>
+                  <th class="col-check"></th>
+                  <th>Food Name</th>
+                  <th class="col-gi">GI</th>
+                  <th class="col-fdc">fdc_id</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-ready">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="icon icon-db"></span>
+            SR Legacy Foods
+            <span class="count" id="readyCount"></span>
+          </h2>
+          <div class="search-wrap">
+            <span class="icon icon-search"></span>
+            <input
+              id="readyQuery"
+              class="input"
+              type="search"
+              placeholder="Search SR foods (e.g., 'white bread')..."
+              autocomplete="off"
+            />
+            <button id="readySearchBtn" class="btn btn-search">Search</button>
+          </div>
+          <div class="exclude-wrap">
+            <label class="exclude-label">Exclude words:</label>
+            <input id="readyExclude" class="input input-sm" type="text" placeholder="e.g. gluten, free" />
+          </div>
+          <p class="search-hint">Shows foods containing ALL keywords (exclude words are not shown)</p>
+          <div class="filters">
+            <label class="filter-label">
+              <span>Category</span>
+              <select id="readyCategory" class="select">
+                <option value="">All</option>
+              </select>
+            </label>
+            <label class="filter-label">
+              <span>Exclude category</span>
+              <select id="readyExcludeCategory" class="select">
+                <option value="">None</option>
+              </select>
+            </label>
+          </div>
+          <div class="meta" id="readyMeta"></div>
+        </div>
+        <div class="panel-body">
+          <div class="info-box" id="readyInfoBox">
+            <span class="icon icon-arrow"></span>
+            Select a food from the left panel to start matching.
+          </div>
+          <div class="list-wrap" id="readyList" style="display: none;">
+            <div class="actions">
+              <button id="selectAllReadyBtn" class="btn btn-secondary">Select all on page</button>
+              <button id="clearReadyBtn" class="btn btn-secondary">Clear selection</button>
+            </div>
+            <table class="table" id="readyTable">
+              <thead>
+                <tr>
+                  <th class="col-check"></th>
+                  <th>Food Name</th>
+                  <th class="col-fdc">fdc_id</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div id="updatesView" class="updates-view" style="display: none;">
+        <h2 class="updates-title">Where fdc_id has been updated (Uni Sydney Glycemic Index)</h2>
+        <p class="updates-desc">Rows below show the Food Name, GI, and fdc_ids saved to each Uni Sydney record. Check fdc_ids you want to remove, then click Save.</p>
+        <div class="updates-search">
+          <input id="updatesQuery" class="input" type="search" placeholder="Filter updated rows..." />
+          <label class="filter-label">
+            <span>Category</span>
+            <select id="updatesCategory" class="select">
+              <option value="">All</option>
+            </select>
+          </label>
+          <button id="updatesSearchBtn" class="btn btn-search">Search</button>
+          <button id="updatesSaveBtn" class="btn btn-primary" disabled>
+            <span class="icon icon-save"></span>
+            Save removals (<span id="updatesSaveCount">0</span>)
+          </button>
+        </div>
+        <div class="list-wrap updates-table-wrap">
+          <table class="table" id="updatesTable">
+            <thead>
+              <tr>
+                <th>Food Name</th>
+                <th class="col-gi">GI</th>
+                <th class="col-cat">Category</th>
+                <th class="col-country">Country</th>
+                <th class="col-fdc-wide">fdc_ids</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="meta" id="updatesMeta"></div>
+        <div class="list-pagination">
+          <button id="updatesPrevBtn" class="btn btn-secondary" type="button" disabled>Previous</button>
+          <span id="updatesPageInfo" class="mono"></span>
+          <button id="updatesNextBtn" class="btn btn-secondary" type="button" disabled>Next</button>
+        </div>
+      </div>
+
+      <div id="aiMatchesView" class="updates-view" style="display: none;">
+        <h2 class="updates-title">AI-Based Match Suggestions</h2>
+        <p class="updates-desc">Review AI-suggested USDA matches for unmatched UNI Sydney foods. For each food, tick incorrect suggestions to reject, then accept the remaining good ones.</p>
+
+        <div class="ai-stats" id="aiStats"></div>
+
+        <div class="ai-controls">
+          <input id="aiQuery" class="input" type="search" placeholder="Search by food name..." />
+          <label class="filter-label">
+            <span>Category</span>
+            <select id="aiCategory" class="select">
+              <option value="">All</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span>Min score</span>
+            <select id="aiMinScore" class="select">
+              <option value="0">Any</option>
+              <option value="0.3">0.30+</option>
+              <option value="0.45" selected>0.45+</option>
+              <option value="0.6">0.60+</option>
+              <option value="0.8">0.80+</option>
+            </select>
+          </label>
+          <button id="aiSearchBtn" class="btn btn-search">Search</button>
+        </div>
+
+        <div class="meta" id="aiMeta"></div>
+
+        <div class="ai-list" id="aiList"></div>
+
+        <div class="ai-pagination">
+          <button id="aiPrevBtn" class="btn btn-secondary" disabled>Previous</button>
+          <span id="aiPageInfo" class="mono"></span>
+          <button id="aiNextBtn" class="btn btn-secondary" disabled>Next</button>
+        </div>
+      </div>
+
+      <div id="accuracyView" class="updates-view" style="display: none;">
+        <h2 class="updates-title">Accuracy Check - Existing Matches</h2>
+        <p class="updates-desc">AI-assessed confidence for each existing UNI→USDA match. Low confidence = likely wrong. You can confirm matches that are actually correct, or flag wrong ones for removal.</p>
+
+        <div class="acc-stats" id="accStats"></div>
+
+        <div class="acc-controls">
+          <input id="accQuery" class="input" type="search" placeholder="Search by food name or fdc_id..." />
+          <label class="filter-label">
+            <span>Category</span>
+            <select id="accCategory" class="select">
+              <option value="">All</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span>Confidence</span>
+            <select id="accConfidence" class="select">
+              <option value="0-39">Low (0-39) - Likely wrong</option>
+              <option value="40-59">Questionable (40-59)</option>
+              <option value="60-79">Good (60-79)</option>
+              <option value="80-100">High (80-100)</option>
+              <option value="0-100" selected>All</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span>Status</span>
+            <select id="accStatus" class="select">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="flagged">Flagged</option>
+              <option value="">All</option>
+            </select>
+          </label>
+          <button id="accSearchBtn" class="btn btn-search">Search</button>
+        </div>
+
+        <div class="acc-batch-actions" id="accBatchActions">
+          <button id="accConfirmSelectedBtn" class="btn btn-primary" disabled>Confirm Selected as Accurate</button>
+          <button id="accFlagSelectedBtn" class="btn btn-danger" disabled>Flag Selected as Wrong</button>
+          <button id="accRemoveFlaggedBtn" class="btn btn-danger-outline">Remove All Flagged from DB</button>
+          <span class="acc-selected-count" id="accSelectedCount">0 selected</span>
+        </div>
+
+        <div class="meta" id="accMeta"></div>
+
+        <div class="list-wrap updates-table-wrap">
+          <table class="table" id="accTable">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="accSelectAll" /></th>
+                <th>UNI Food</th>
+                <th>USDA Match</th>
+                <th class="col-conf">Confidence</th>
+                <th class="col-reason">Reason</th>
+                <th class="col-status-sm">Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="acc-pagination">
+          <button id="accPrevBtn" class="btn btn-secondary" disabled>Previous</button>
+          <span id="accPageInfo" class="mono"></span>
+          <button id="accNextBtn" class="btn btn-secondary" disabled>Next</button>
+        </div>
+      </div>
+
+      <div id="progressView" class="updates-view" style="display: none;">
+        <h2 class="updates-title">Category Progress Tracker</h2>
+        <p class="updates-desc">Track fdc_id assignment progress per Uni Sydney product category. "Done" = rows that have at least one fdc_id assigned.</p>
+
+        <div class="progress-summary" id="progressSummary"></div>
+
+        <div class="list-wrap updates-table-wrap">
+          <table class="table" id="progressTable">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th class="col-num">Total</th>
+                <th class="col-num">Done</th>
+                <th class="col-num">Left</th>
+                <th class="col-progress">Progress</th>
+                <th class="col-num">%&nbsp;Done</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="meta" id="progressMeta"></div>
+      </div>
+
+      <div id="reviewView" class="updates-view" style="display: none;">
+        <h2 class="updates-title">Review added fdc_ids with USDA names</h2>
+        <p class="updates-desc">Search by Uni food or fdc_id, review USDA food names, tick mistakes, then save to remove only those fdc_ids.</p>
+        <div class="updates-search">
+          <input id="reviewQuery" class="input" type="search" placeholder="Search by Uni food name, category, country, or fdc_id..." />
+          <label class="filter-label">
+            <span>Category</span>
+            <select id="reviewCategory" class="select">
+              <option value="">All</option>
+            </select>
+          </label>
+          <button id="reviewSearchBtn" class="btn btn-search">Search</button>
+          <button id="reviewSaveBtn" class="btn btn-primary" disabled>
+            <span class="icon icon-save"></span>
+            Save removals (<span id="reviewSaveCount">0</span>)
+          </button>
+        </div>
+        <div class="list-wrap updates-table-wrap">
+          <table class="table" id="reviewTable">
+            <thead>
+              <tr>
+                <th>Uni Food Name</th>
+                <th class="col-gi">GI</th>
+                <th class="col-cat">Category</th>
+                <th class="col-country">Country</th>
+                <th class="col-fdc-wide">USDA Items by fdc_id</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="meta" id="reviewMeta"></div>
+        <div class="list-pagination">
+          <button id="reviewPrevBtn" class="btn btn-secondary" type="button" disabled>Previous</button>
+          <span id="reviewPageInfo" class="mono"></span>
+          <button id="reviewNextBtn" class="btn btn-secondary" type="button" disabled>Next</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a id="exportBtn" href="/api/export/uni" class="btn btn-footer" download>
+          <span class="icon icon-export"></span>
+          Export Data
+        </a>
+        <button id="saveBtn" class="btn btn-primary btn-footer" disabled>
+          <span class="icon icon-save"></span>
+          Save Matches (<span id="saveCount">0</span>)
+        </button>
+      </div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

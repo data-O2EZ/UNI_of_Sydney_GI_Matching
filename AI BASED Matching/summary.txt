@@ -1,0 +1,43 @@
+AI-Based Matching Summary
+==================================================
+Total unmatched UNI foods:       1653
+Foods with >= 1 USDA candidate:  1376
+Foods with no candidates:        277
+Total suggestion rows:           6660
+High-confidence rows (>= 0.45):  1437
+
+Category Breakdown
+--------------------------------------------------
+  (No category)                                     7 /    9  (77.8%)
+  Bakery Products                                  33 /   34  (97.1%)
+  Beverages                                        35 /   38  (92.1%)
+  Breads                                          141 /  144  (97.9%)
+  Breakfast Cereals                               103 /  120  (85.8%)
+  Cereal Grains                                   143 /  151  (94.7%)
+  Cookies                                          52 /   78  (66.7%)
+  Crackers                                          9 /    9  (100.0%)
+  Dairy Products and Alternatives                  52 /   54  (96.3%)
+  Fruit and Fruit Products                         36 /   43  (83.7%)
+  Infant Formula and Weaning Foods                 28 /   29  (96.6%)
+  Legumes                                          62 /   72  (86.1%)
+  Meal Replacement & Weight Management Products    51 /   59  (86.4%)
+  Nutrition Support Products                       63 /   84  (75.0%)
+  Nuts                                              3 /    3  (100.0%)
+  Pasta and Noodles                                56 /   63  (88.9%)
+  Regional or Traditional Foods                   216 /  331  (65.3%)
+  Snack Foods and Confectionery                   161 /  172  (93.6%)
+  Soups                                            13 /   14  (92.9%)
+  Sugars and Syrups                                88 /  119  (73.9%)
+  Vegetables                                       24 /   27  (88.9%)
+
+Output Files
+--------------------------------------------------
+  matched_suggestions.csv  – all UNI foods with up to 5 USDA candidates each
+  high_confidence.csv      – only matches scoring >= 0.45
+
+Score Interpretation
+--------------------------------------------------
+  >= 0.60  Very strong match (shared core food terms)
+  >= 0.45  Good match (likely correct, worth reviewing)
+  >= 0.30  Moderate match (partial overlap, needs verification)
+  >= 0.15  Weak match (only a few shared tokens)
